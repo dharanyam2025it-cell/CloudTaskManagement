@@ -1,0 +1,18 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### Logs & Temp ###
+*.log
+.devswarm-temp/
+jmeter/report/
+jmeter/*.csv
+
+### IDE Files ###
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/

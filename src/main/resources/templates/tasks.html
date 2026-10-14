@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: header('Tasks')}"></head>
+<body>
+
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container my-4">
+
+    <!-- Flash Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${successMessage}">Success message</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> <span th:text="${errorMessage}">Error message</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Header & Statistics Row -->
+    <div class="row align-items-center mb-4">
+        <div class="col-md-7">
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-list-task text-primary me-2"></i>Task Management
+            </h2>
+            <p class="text-muted small mb-0">
+                Welcome back, <strong th:text="${user.fullName}">User</strong>! Persistent MySQL storage with indexed queries.
+            </p>
+        </div>
+        <div class="col-md-5 text-md-end mt-3 mt-md-0">
+            <a th:href="@{/tasks/new}" class="btn btn-primary shadow-sm fw-semibold">
+                <i class="bi bi-plus-circle me-1"></i> New Task
+            </a>
+            <a th:href="@{/dashboard}" class="btn btn-outline-secondary shadow-sm ms-2">
+                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Metric Counter Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card p-3 border-start border-4 border-primary bg-white">
+                <div class="text-muted small fw-semibold text-uppercase">Total Tasks</div>
+                <div class="fs-3 fw-bold text-dark" th:text="${stats.total}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card p-3 border-start border-4 border-warning bg-white">
+                <div class="text-muted small fw-semibold text-uppercase">Pending</div>
+                <div class="fs-3 fw-bold text-warning" th:text="${stats.pending}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card p-3 border-start border-4 border-info bg-white">
+                <div class="text-muted small fw-semibold text-uppercase">In Progress</div>
+                <div class="fs-3 fw-bold text-info" th:text="${stats.inProgress}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card p-3 border-start border-4 border-success bg-white">
+                <div class="text-muted small fw-semibold text-uppercase">Completed</div>
+                <div class="fs-3 fw-bold text-success" th:text="${stats.completed}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="card p-3 mb-4">
+        <form th:action="@{/tasks}" method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" name="keyword" th:value="${keyword}" placeholder="Search tasks by keyword...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="" th:selected="${selectedStatus == null}">All Statuses</option>
+                    <option th:each="st : ${statuses}"
+                            th:value="${st}"
+                            th:text="${st.displayName}"
+                            th:selected="${selectedStatus == st}">Pending</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-secondary flex-grow-1">Filter</button>
+                <a th:href="@{/tasks}" class="btn btn-outline-secondary" title="Reset Filters"><i class="bi bi-arrow-counterclockwise"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tasks List -->
+    <div th:if="${#lists.isEmpty(tasks)}" class="card text-center p-5">
+        <div class="text-muted mb-3">
+            <i class="bi bi-clipboard2-check fs-1 text-secondary opacity-50"></i>
+        </div>
+        <h5 class="fw-semibold text-secondary">No Tasks Found</h5>
+        <p class="text-muted small">You don't have any tasks matching your filter. Click below to add a new task.</p>
+        <div class="mt-2">
+            <a th:href="@{/tasks/new}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i> Create First Task</a>
+        </div>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(tasks)}" class="row g-3">
+        <div th:each="task : ${tasks}" class="col-md-6 col-lg-4">
+            <div class="card h-100 p-3 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge"
+                              th:classappend="'bg-' + ${task.status.badgeClass}"
+                              th:text="${task.status.displayName}">Pending</span>
+                        <span class="badge"
+                              th:classappend="'bg-' + ${task.priority.badgeClass} + ' bg-opacity-75 text-white'"
+                              th:text="'Priority: ' + ${task.priority.displayName}">Medium</span>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-1" th:text="${task.title}">Task Title</h5>
+                    <p class="text-muted small mb-3 text-break" th:text="${task.description}">Task description...</p>
+                </div>
+
+                <div class="border-top pt-2 mt-2">
+                    <div class="text-muted small mb-2 d-flex justify-content-between">
+                        <span><i class="bi bi-clock me-1"></i> <span th:text="${#temporals.format(task.createdAt, 'dd MMM yyyy HH:mm')}">Date</span></span>
+                    </div>
+
+                    <!-- Quick Status Updates & Actions -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <!-- Advance status button -->
+                            <form th:if="${task.status.name() == 'PENDING'}" th:action="@{/tasks/{id}/status(id=${task.id})}" method="post" class="d-inline">
+                                <input type="hidden" name="status" value="IN_PROGRESS">
+                                <button type="submit" class="btn btn-outline-primary btn-sm" title="Start Working">
+                                    <i class="bi bi-play-fill me-1"></i> Start
+                                </button>
+                            </form>
+                            <form th:if="${task.status.name() == 'IN_PROGRESS'}" th:action="@{/tasks/{id}/status(id=${task.id})}" method="post" class="d-inline">
+                                <input type="hidden" name="status" value="COMPLETED">
+                                <button type="submit" class="btn btn-outline-success btn-sm" title="Mark Done">
+                                    <i class="bi bi-check-lg me-1"></i> Complete
+                                </button>
+                            </form>
+                            <form th:if="${task.status.name() == 'COMPLETED'}" th:action="@{/tasks/{id}/status(id=${task.id})}" method="post" class="d-inline">
+                                <input type="hidden" name="status" value="PENDING">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm" title="Reopen Task">
+                                    <i class="bi bi-arrow-repeat me-1"></i> Reopen
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="d-flex gap-1">
+                            <a th:href="@{/tasks/{id}/edit(id=${task.id})}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form th:action="@{/tasks/{id}/delete(id=${task.id})}" method="post" onsubmit="return confirm('Are you sure you want to delete this task?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination (Database Scalability Demonstration) -->
+    <div th:if="${totalPages > 1}" class="d-flex justify-content-between align-items-center mt-4">
+        <div class="text-muted small">
+            Showing Page <strong th:text="${currentPage + 1}">1</strong> of <strong th:text="${totalPages}">5</strong>
+            (<span th:text="${totalTasks}">50</span> total tasks)
+        </div>
+        <nav aria-label="Task list pagination">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link" th:href="@{/tasks(page=${currentPage - 1}, status=${selectedStatus}, keyword=${keyword})}">Previous</a>
+                </li>
+                <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    class="page-item"
+                    th:classappend="${currentPage == i} ? 'active'">
+                    <a class="page-link" th:href="@{/tasks(page=${i}, status=${selectedStatus}, keyword=${keyword})}" th:text="${i + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{/tasks(page=${currentPage + 1}, status=${selectedStatus}, keyword=${keyword})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
