@@ -1,6 +1,5 @@
 # CloudTask — Scalable Real-Time Task Management Infrastructure
 
-> **Zero Origin Hackathon — Problem Statement 5: Scalable Real-Time Application Infrastructure**  
 > *A production-grade, horizontally scalable, load-balanced, and fully observable task management system.*
 
 ---
@@ -149,4 +148,3 @@ We performed automated stress testing using **Apache JMeter 5.6.3** with **50 co
 ## 👥 Hackathon Team
 - **Project**: CloudTask
 - **Domain**: Cloud-Native Systems & Distributed Infrastructure
-- **Track**: Zero Origin Hackathon — Problem Statement 5
